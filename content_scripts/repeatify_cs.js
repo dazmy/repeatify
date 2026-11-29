@@ -127,9 +127,19 @@
   function setTime(timeType) {
     const time = timeVideo.textContent.trim().split(" / ")[0];
     if (timeType === "start") {
-      browser.storage.local.set({ startTime: time });
+      browser.storage.local.get(["endTime"], (data) => {
+        const endTime = data.endTime;
+        if ((time < endTime) || !endTime) {
+          browser.storage.local.set({ startTime: time });
+        }
+      });
     } else if (timeType === "end") {
-      browser.storage.local.set({ endTime: time });
+      browser.storage.local.get(["startTime"], (data) => {
+        const startTime = data.startTime;
+        if ((time > startTime) && startTime) {
+          browser.storage.local.set({ endTime: time });
+        }
+      });
     }
   }
 
