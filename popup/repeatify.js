@@ -7,6 +7,10 @@ const buttonSave = document.querySelector("button#saveRepeat");
 const leftRepeat = document.querySelector("span#leftRepeat");
 const everySong = document.querySelector("input#every");
 const sfwSong = document.querySelector("input#sfw");
+const buttonStart = document.querySelector("input#startTime");
+const textStartTime = document.querySelector("p#startTime");
+const buttonEnd = document.querySelector("input#endTime");
+const textEndTime = document.querySelector("p#endTime");
 
 function checkLoop(isLoop) {
   if (isLoop) {
@@ -51,14 +55,37 @@ function every(tabs, isEvery) {
   browser.storage.local.set({ every: isEvery });
 }
 
+function setTime(tabs, timeType) {
+  if (timeType === "start") {
+    browser.tabs.sendMessage(tabs[0].id, {
+      action: "start-time",
+      value: timeType,
+    });
+  } else if (timeType === "end") {
+    browser.tabs.sendMessage(tabs[0].id, {
+      action: "end-time",
+      value: timeType,
+    });
+  }
+
+  browser.storage.onChanged.addListener((changes, areaName) => {
+      if (areaName === "local") {
+        if (timeType === "start") textStartTime.textContent = changes.startTime.newValue || "";
+        if (timeType === "end") textEndTime.textContent = changes.endTime.newValue || "";
+      }
+    });
+}
+
 /**
  * set value input
  */
-browser.storage.local.get(["repeatRecent", "loop", "every", "sfw"], (data) => {
+browser.storage.local.get(["repeatRecent", "loop", "every", "sfw", "startTime", "endTime"], (data) => {
   recentSong.value = data.repeatRecent || 0;
   loopSong.checked = data.loop || false;
   everySong.checked = data.every || false;
   sfwSong.checked = data.sfw || false;
+  textStartTime.textContent = data.startTime || "";
+  textEndTime.textContent = data.endTime || "";
 
   checkLoop(loopSong.checked);
 });
@@ -102,5 +129,19 @@ sfwSong.addEventListener("change", (e) => {
   browser.tabs
     .query({ url: "*://music.youtube.com/*" })
     .then((tabs) => sfw(tabs, e.target.checked))
+    .catch(err);
+});
+
+buttonStart.addEventListener("click", () => {
+  browser.tabs
+    .query({ url: "*://music.youtube.com/*" })
+    .then((tabs) => setTime(tabs, "start"))
+    .catch(err);
+});
+
+buttonEnd.addEventListener("click", () => {
+  browser.tabs
+    .query({ url: "*://music.youtube.com/*" })
+    .then((tabs) => setTime(tabs, "end"))
     .catch(err);
 });

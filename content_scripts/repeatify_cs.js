@@ -4,6 +4,7 @@
   let video = document.querySelector("video");
   let image = document.querySelector("#player #song-image img");
   let imageSmall = document.querySelector("img.image.style-scope.ytmusic-player-bar");
+  let timeVideo = document.querySelector('.time-info.style-scope.ytmusic-player-bar');
 
   let flagVideo = false;
   let flagImage = false;
@@ -123,6 +124,15 @@
     }
   }
 
+  function setTime(timeType) {
+    const time = timeVideo.textContent.trim().split(" / ")[0];
+    if (timeType === "start") {
+      browser.storage.local.set({ startTime: time });
+    } else if (timeType === "end") {
+      browser.storage.local.set({ endTime: time });
+    }
+  }
+
   browser.runtime.onMessage.addListener((message) => {
     if (message.action.includes("sfw")) changeImage(message.value);
 
@@ -136,5 +146,9 @@
     if (message.action.includes("loop")) loop(message.value);
 
     if (message.action.includes("every")) console.log(message.value);
+
+    if (message.action.includes("start-time")) setTime(message.value);
+
+    if (message.action.includes("end-time")) setTime(message.value);
   });
 })();
