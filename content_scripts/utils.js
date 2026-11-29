@@ -24,6 +24,8 @@ function cleanupHandlers(video) {
 }
 
 function checkStorage(video) {
+  browser.storage.local.set({ startTime: null, endTime: null });
+
   browser.storage.local.get(["repeatRecent", "loop", "every"], (data) => {
     // later...
     // repeatRecent(data.repeatRecent || 0);
