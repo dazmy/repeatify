@@ -12,6 +12,7 @@ const textStartTime = document.querySelector("p#startTime");
 const buttonEnd = document.querySelector("input#endTime");
 const textEndTime = document.querySelector("p#endTime");
 const buttonPlayRepeatTime = document.querySelector("button#playRepeatTime");
+const buttonResetRepeatTime = document.querySelector("button#resetRepeatTime");
 
 function checkLoop(isLoop) {
   if (isLoop) {
@@ -68,18 +69,17 @@ function setTime(tabs, timeType) {
       value: timeType,
     });
   }
-
-  browser.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName === "local") {
-      if (timeType === "start") textStartTime.textContent = changes.startTime.newValue || "";
-      if (timeType === "end") textEndTime.textContent = changes.endTime.newValue || "";
-    }
-  });
 }
 
 function playRepeatTime(tabs) {
   browser.tabs.sendMessage(tabs[0].id, {
     action: "play-repeat-time",
+  });
+}
+
+function resetRepeatTime(tabs) {
+  browser.tabs.sendMessage(tabs[0].id, {
+    action: "reset-repeat-time",
   });
 }
 
@@ -95,6 +95,13 @@ browser.storage.local.get(["repeatRecent", "loop", "every", "sfw", "startTime", 
   textEndTime.textContent = data.endTime || "";
 
   checkLoop(loopSong.checked);
+});
+
+browser.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName !== "local") return;
+
+  if (changes.startTime) textStartTime.textContent = changes.startTime.newValue || "";
+  if (changes.endTime)   textEndTime.textContent   = changes.endTime.newValue   || "";
 });
 
 /**
@@ -157,5 +164,12 @@ buttonPlayRepeatTime.addEventListener("click", () => {
   browser.tabs
     .query({ url: "*://music.youtube.com/*" })
     .then((tabs) => playRepeatTime(tabs))
+    .catch(err);
+});
+
+buttonResetRepeatTime.addEventListener("click", () => {
+  browser.tabs
+    .query({ url: "*://music.youtube.com/*" })
+    .then((tabs) => resetRepeatTime(tabs))
     .catch(err);
 });

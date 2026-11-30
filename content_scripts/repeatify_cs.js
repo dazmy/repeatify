@@ -161,6 +161,14 @@
     });
   }
 
+  function resetRepeatTime() {
+    browser.storage.local.set({ startTime: null, endTime: null });
+    if (videoTimeUpdateHandlerRepeatTime) {
+      video.removeEventListener("timeupdate", videoTimeUpdateHandlerRepeatTime);
+      videoTimeUpdateHandlerRepeatTime = null;
+    }
+  }
+
   browser.runtime.onMessage.addListener((message) => {
     if (message.action.includes("sfw")) changeImage(message.value);
 
@@ -180,5 +188,7 @@
     if (message.action.includes("end-time")) setTime(message.value);
 
     if (message.action.includes("play-repeat-time")) playRepeatTime();
+
+    if (message.action.includes("reset-repeat-time")) resetRepeatTime();
   });
 })();
