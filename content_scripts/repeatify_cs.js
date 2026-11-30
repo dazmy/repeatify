@@ -151,6 +151,10 @@
         video.currentTime = timeToSeconds(startTime);
         video.play();
 
+        if (videoTimeUpdateHandlerRepeatTime) {
+          video.removeEventListener("timeupdate", videoTimeUpdateHandlerRepeatTime);
+        }
+
         videoTimeUpdateHandlerRepeatTime = () => {
           if (video.currentTime >= timeToSeconds(endTime)) {
             video.currentTime = timeToSeconds(startTime);
