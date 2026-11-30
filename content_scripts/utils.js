@@ -12,6 +12,9 @@ let videoTimeUpdateHandler = null;
 let videoEndedHandler = null;
 let currentSrc = "";
 
+// use at repeat time
+let videoTimeUpdateHandlerRepeatTime = null;
+
 function cleanupHandlers(video) {
   if (videoTimeUpdateHandler) {
     video.removeEventListener("timeupdate", videoTimeUpdateHandler);
@@ -24,7 +27,12 @@ function cleanupHandlers(video) {
 }
 
 function checkStorage(video) {
+  // reset repeat time when song changed
   browser.storage.local.set({ startTime: null, endTime: null });
+  if (videoTimeUpdateHandlerRepeatTime) {
+    video.removeEventListener("timeupdate", videoTimeUpdateHandlerRepeatTime);
+    videoTimeUpdateHandlerRepeatTime = null;
+  }
 
   browser.storage.local.get(["repeatRecent", "loop", "every"], (data) => {
     // later...
@@ -111,4 +119,9 @@ function changeImageRandom(image, imageSmall) {
 
   if (image) image.src = newSrc;
   if (imageSmall) imageSmall.src = newSrc;
+}
+
+function timeToSeconds(time) {
+  const [minutes, seconds] = time.split(":").map(Number);
+  return minutes * 60 + seconds;
 }

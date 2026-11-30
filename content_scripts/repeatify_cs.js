@@ -143,6 +143,24 @@
     }
   }
 
+  function playRepeatTime() {
+    browser.storage.local.get(["startTime", "endTime"], (data) => {
+      const startTime = data.startTime;
+      const endTime = data.endTime;
+      if (startTime && endTime) {
+        video.currentTime = timeToSeconds(startTime);
+        video.play();
+
+        videoTimeUpdateHandlerRepeatTime = () => {
+          if (video.currentTime >= timeToSeconds(endTime)) {
+            video.currentTime = timeToSeconds(startTime);
+          }
+        };
+        video.addEventListener("timeupdate", videoTimeUpdateHandlerRepeatTime);
+      }
+    });
+  }
+
   browser.runtime.onMessage.addListener((message) => {
     if (message.action.includes("sfw")) changeImage(message.value);
 
@@ -160,5 +178,7 @@
     if (message.action.includes("start-time")) setTime(message.value);
 
     if (message.action.includes("end-time")) setTime(message.value);
+
+    if (message.action.includes("play-repeat-time")) playRepeatTime();
   });
 })();
