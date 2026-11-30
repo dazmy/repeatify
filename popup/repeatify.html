@@ -1,45 +1,80 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Repeatify</title>
+    <link rel="stylesheet" href="repeatify.css" />
   </head>
 
   <body>
-    <button id="play">PLAY / PAUSE</button>
-    <br />
-    <label for="recentSong">Repeat Recent Song : </label>
-    <input
-      type="number"
-      name="recentSong"
-      id="recentSong"
-      value="0"
-      min="0"
-      max="2"
-    />
-    <button id="saveRepeat">save</button>
-    <br />
-    <span>Left Repeat : <span id="leftRepeat">9</span></span>
-    <br />
-    <label for="every">Apply On All Songs : </label>
-    <input type="checkbox" name="every" id="every" />
-    <hr />
-    <label for="loop">Loop Infinity Song : </label>
-    <input type="checkbox" name="loop" id="loop" />
-    <hr />
-    <label for="sfw">Change Image Song : </label>
-    <input type="checkbox" name="sfw" id="sfw" />
-    <hr />
-    <label for="start">Start Time : </label>
-    <input type="button" name="start" id="startTime" value="Save" />
-    <p id="startTime" style="display: inline;"></p>
-    <hr />
-    <label for="end">End Time : </label>
-    <input type="button" name="end" id="endTime" value="Save" />
-    <p id="endTime" style="display: inline;"></p>
-    <hr />
-    <button id="playRepeatTime">PLAY REPEAT TIME</button>
-    <button id="resetRepeatTime">RESET</button>
-    <hr />
+    <main class="popup">
+      <header class="header">
+        <div class="brand">
+          <div class="brand-mark">▶</div>
+          <div class="brand-copy">
+            <strong>Repeatify</strong>
+            <span>YouTube Music Controller</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="themeToggle" type="button" aria-label="Switch to light mode" title="Switch theme">☀</button>
+          <div class="left-badge">Left <span id="leftRepeat">9</span></div>
+        </div>
+      </header>
+
+      <button id="play" type="button">PLAY / PAUSE</button>
+
+      <section class="card" aria-label="Repeat settings">
+        <div class="row">
+          <label class="row-label" for="recentSong">Repeat recent song</label>
+          <div class="repeat-controls">
+            <input
+              type="number"
+              name="recentSong"
+              id="recentSong"
+              value="0"
+              min="0"
+              max="2"
+            />
+            <button id="saveRepeat" type="button">Save</button>
+          </div>
+        </div>
+        <div class="row">
+          <label class="row-label" for="every">All songs</label>
+          <input type="checkbox" name="every" id="every" />
+        </div>
+        <div class="row">
+          <label class="row-label" for="loop">Infinite loop</label>
+          <input type="checkbox" name="loop" id="loop" />
+        </div>
+        <div class="row">
+          <label class="row-label" for="sfw">Change song image</label>
+          <input type="checkbox" name="sfw" id="sfw" />
+        </div>
+      </section>
+
+      <section class="card" aria-label="Repeat time">
+        <div class="row time-row">
+          <label class="row-label" for="startTime">Start time</label>
+          <div class="time-control">
+            <span class="time-value" id="startTimeValue"></span>
+            <input type="button" name="start" id="startTime" value="Set" />
+          </div>
+        </div>
+        <div class="row time-row">
+          <label class="row-label" for="endTime">End time</label>
+          <div class="time-control">
+            <span class="time-value" id="endTimeValue"></span>
+            <input type="button" name="end" id="endTime" value="Set" />
+          </div>
+        </div>
+        <div class="time-actions">
+          <button id="playRepeatTime" type="button">Play repeat time</button>
+          <button id="resetRepeatTime" type="button">Reset</button>
+        </div>
+      </section>
+    </main>
     <script src="repeatify.js" type="module"></script>
   </body>
 </html>

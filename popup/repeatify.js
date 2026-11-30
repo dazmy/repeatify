@@ -8,11 +8,22 @@ const leftRepeat = document.querySelector("span#leftRepeat");
 const everySong = document.querySelector("input#every");
 const sfwSong = document.querySelector("input#sfw");
 const buttonStart = document.querySelector("input#startTime");
-const textStartTime = document.querySelector("p#startTime");
+const textStartTime = document.querySelector("span#startTimeValue");
 const buttonEnd = document.querySelector("input#endTime");
-const textEndTime = document.querySelector("p#endTime");
+const textEndTime = document.querySelector("span#endTimeValue");
 const buttonPlayRepeatTime = document.querySelector("button#playRepeatTime");
 const buttonResetRepeatTime = document.querySelector("button#resetRepeatTime");
+const themeToggle = document.querySelector("button#themeToggle");
+
+function applyTheme(theme) {
+  const isLight = theme === "light";
+  document.documentElement.dataset.theme = isLight ? "light" : "dark";
+  themeToggle.textContent = isLight ? "☾" : "☀";
+  themeToggle.setAttribute(
+    "aria-label",
+    isLight ? "Switch to dark mode" : "Switch to light mode"
+  );
+}
 
 function checkLoop(isLoop) {
   if (isLoop) {
@@ -86,13 +97,14 @@ function resetRepeatTime(tabs) {
 /**
  * set value input
  */
-browser.storage.local.get(["repeatRecent", "loop", "every", "sfw", "startTime", "endTime"], (data) => {
+browser.storage.local.get(["repeatRecent", "loop", "every", "sfw", "startTime", "endTime", "theme"], (data) => {
   recentSong.value = data.repeatRecent || 0;
   loopSong.checked = data.loop || false;
   everySong.checked = data.every || false;
   sfwSong.checked = data.sfw || false;
   textStartTime.textContent = data.startTime || "";
   textEndTime.textContent = data.endTime || "";
+  applyTheme(data.theme || "light");
 
   checkLoop(loopSong.checked);
 });
@@ -102,11 +114,19 @@ browser.storage.onChanged.addListener((changes, areaName) => {
 
   if (changes.startTime) textStartTime.textContent = changes.startTime.newValue || "";
   if (changes.endTime)   textEndTime.textContent   = changes.endTime.newValue   || "";
+  if (changes.theme) applyTheme(changes.theme.newValue || "light");
 });
 
 /**
  * event listener
  */
+themeToggle.addEventListener("click", () => {
+  const nextTheme =
+    document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  applyTheme(nextTheme);
+  browser.storage.local.set({ theme: nextTheme });
+});
+
 button.addEventListener("click", () => {
   browser.tabs
     .query({ url: "*://music.youtube.com/*" })
